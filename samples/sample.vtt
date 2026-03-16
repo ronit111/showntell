@@ -1,0 +1,25 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.200
+Welcome to this walkthrough. Today we're going to explore how neural networks learn.
+
+2
+00:00:04.200 --> 00:00:09.800
+As you can see on this slide, a network is just a stack of matrix multiplications followed by non-linearities.
+
+3
+00:00:09.800 --> 00:00:16.100
+This diagram shows the forward pass in detail. Each node computes a weighted sum of its inputs.
+
+4
+00:00:16.100 --> 00:00:22.500
+Look at this chart on the right — training loss drops sharply in the first few epochs and then plateaus.
+
+5
+00:00:22.500 --> 00:00:29.000
+What you're seeing here is classic overfitting. The validation curve starts to diverge from training around epoch twelve.
+
+6
+00:00:29.000 --> 00:00:35.400
+So to summarize: this slide shows the three levers you can pull — learning rate, batch size, and regularization strength.

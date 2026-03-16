@@ -1,0 +1,42 @@
+{
+  "text": "Welcome to this walkthrough. Today we're going to explore how neural networks learn. As you can see on this slide, a network is just a stack of matrix multiplications followed by non-linearities. This diagram shows the forward pass in detail. Each node computes a weighted sum of its inputs. Look at this chart on the right \u2014 training loss drops sharply in the first few epochs and then plateaus. What you're seeing here is classic overfitting. The validation curve starts to diverge from training around epoch twelve. So to summarize: this slide shows the three levers you can pull \u2014 learning rate, batch size, and regularization strength.",
+  "language": "en",
+  "segments": [
+    {
+      "id": 0,
+      "start": 0.0,
+      "end": 4.2,
+      "text": "Welcome to this walkthrough. Today we're going to explore how neural networks learn."
+    },
+    {
+      "id": 1,
+      "start": 4.2,
+      "end": 9.8,
+      "text": "As you can see on this slide, a network is just a stack of matrix multiplications followed by non-linearities."
+    },
+    {
+      "id": 2,
+      "start": 9.8,
+      "end": 16.1,
+      "text": "This diagram shows the forward pass in detail. Each node computes a weighted sum of its inputs."
+    },
+    {
+      "id": 3,
+      "start": 16.1,
+      "end": 22.5,
+      "text": "Look at this chart on the right \u2014 training loss drops sharply in the first few epochs and then plateaus."
+    },
+    {
+      "id": 4,
+      "start": 22.5,
+      "end": 29.0,
+      "text": "What you're seeing here is classic overfitting. The validation curve starts to diverge from training around epoch twelve."
+    },
+    {
+      "id": 5,
+      "start": 29.0,
+      "end": 35.4,
+      "text": "So to summarize: this slide shows the three levers you can pull \u2014 learning rate, batch size, and regularization strength."
+    }
+  ]
+}

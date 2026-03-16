@@ -1,0 +1,32 @@
+[
+  {
+    "text": "Welcome to this walkthrough. Today we're going to explore how neural networks learn.",
+    "start": 0.0,
+    "duration": 4.2
+  },
+  {
+    "text": "As you can see on this slide, a network is just a stack of matrix multiplications followed by non-linearities.",
+    "start": 4.2,
+    "duration": 5.6
+  },
+  {
+    "text": "This diagram shows the forward pass in detail. Each node computes a weighted sum of its inputs.",
+    "start": 9.8,
+    "duration": 6.3
+  },
+  {
+    "text": "Look at this chart on the right \u2014 training loss drops sharply in the first few epochs and then plateaus.",
+    "start": 16.1,
+    "duration": 6.4
+  },
+  {
+    "text": "What you're seeing here is classic overfitting. The validation curve starts to diverge from training around epoch twelve.",
+    "start": 22.5,
+    "duration": 6.5
+  },
+  {
+    "text": "So to summarize: this slide shows the three levers you can pull \u2014 learning rate, batch size, and regularization strength.",
+    "start": 29.0,
+    "duration": 6.4
+  }
+]

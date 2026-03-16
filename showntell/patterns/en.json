@@ -1,0 +1,28 @@
+{
+  "language": "en",
+  "patterns": [
+    {"pattern": "\\bas you can see\\b", "category": "explicit_visual"},
+    {"pattern": "\\blook at this\\b", "category": "explicit_visual"},
+    {"pattern": "\\bif you look at\\b", "category": "explicit_visual"},
+    {"pattern": "\\bthis slide\\b", "category": "explicit_visual"},
+    {"pattern": "\\bon this slide\\b", "category": "explicit_visual"},
+    {"pattern": "\\blet me show you\\b", "category": "explicit_visual"},
+    {"pattern": "\\bI'm showing\\b", "category": "explicit_visual"},
+    {"pattern": "\\bon the screen\\b", "category": "explicit_visual"},
+    {"pattern": "\\bas shown here\\b", "category": "explicit_visual"},
+    {"pattern": "\\bthe slide (?:shows|says|illustrates|demonstrates|has|reads|highlights)\\b", "category": "explicit_visual"},
+    {"pattern": "\\bhere(?:'s| is) (?:a |the |this |my )?(?:chart|diagram|slide|graph|table|framework|model|architecture|overview|summary|breakdown|visualization|infographic|screenshot|image|picture|figure|map|layout|flow(?:chart)?|timeline|comparison|matrix|dashboard)\\b", "category": "explicit_visual"},
+    {"pattern": "\\bthis (?:chart|diagram|graph|table|figure|framework|model|architecture|overview|infographic|screenshot|image|picture|map|layout|flow(?:chart)?|timeline|comparison|matrix|dashboard)\\b", "category": "explicit_visual"},
+    {"pattern": "\\bnext slide\\b", "category": "transition"},
+    {"pattern": "\\bmoving to the next\\b", "category": "transition"},
+    {"pattern": "\\blet's (?:move|go|jump|skip) (?:on |ahead |)to\\b", "category": "transition"},
+    {"pattern": "\\bflip(?:ping)? to\\b", "category": "transition"},
+    {"pattern": "\\bswitch(?:ing)? (?:over )?to\\b", "category": "transition"},
+    {"pattern": "\\bon the (?:left|right|top|bottom)\\b", "category": "spatial"},
+    {"pattern": "\\bin this (?:quadrant|section|area|column|row|panel|box)\\b", "category": "spatial"},
+    {"pattern": "\\bthe (?:x|y)[\\s-]?axis\\b", "category": "spatial"},
+    {"pattern": "\\b(?:top|bottom|left|right)[\\s-](?:left|right|corner|half|side)\\b", "category": "spatial"},
+    {"pattern": "\\bthese (?:results|numbers|figures|data|stats|statistics|metrics|findings)\\b", "category": "demonstrative"},
+    {"pattern": "\\bthis (?:data|curve|trend|line|bar|pie|plot|visual|example|demo)\\b", "category": "demonstrative"}
+  ]
+}
