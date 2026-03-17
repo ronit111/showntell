@@ -25,6 +25,7 @@ def cmd_extract(args: argparse.Namespace) -> None:
         output_dir=args.output_dir,
         patterns_path=args.patterns,
         language=args.language,
+        source_language=args.source_language,
         density_threshold=args.density_threshold,
         min_cues=args.min_cues,
         verbose=args.verbose,
@@ -44,6 +45,7 @@ def cmd_analyze(args: argparse.Namespace) -> None:
         transcript_format=args.transcript_format,
         patterns_path=args.patterns,
         language=args.language,
+        source_language=args.source_language,
         density_threshold=args.density_threshold,
         min_cues=args.min_cues,
         verbose=args.verbose,
@@ -108,6 +110,12 @@ def _add_common_args(parser: argparse.ArgumentParser) -> None:
         '--language',
         default='en',
         help='Pattern language code (default: en)',
+    )
+    parser.add_argument(
+        '--source-language',
+        default=None,
+        help='Original language of the transcript before translation (e.g., ja, es). '
+             'When set, results include translation metadata.',
     )
     parser.add_argument(
         '--density-threshold',

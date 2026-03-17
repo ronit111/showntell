@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "showntell"
-version = "0.5.0"
-description = "Extract visual context from videos using transcript analysis and scene detection"
+version = "0.6.0"
+description = "Frame extraction toolkit for LLM agents. Finds the right frames from videos; your LLM describes them."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
 authors = [{name = "Ronit Chidara"}]
-keywords = ["video", "transcript", "frames", "deictic", "scene-detection", "visual-context"]
+keywords = ["video", "transcript", "frames", "deictic", "scene-detection", "visual-context", "llm", "ai-agents", "multilingual"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Environment :: Console",

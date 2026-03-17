@@ -238,3 +238,60 @@ class TestExtractArguments:
     def test_no_subcommand_exits_nonzero(self):
         result = _run_cli()
         assert result.returncode != 0
+
+
+# ---------------------------------------------------------------------------
+# --source-language flag
+# ---------------------------------------------------------------------------
+
+class TestSourceLanguageFlag:
+    def test_analyze_accepts_source_language(self, sample_srt):
+        result = _run_cli(
+            "analyze",
+            "--transcript-format", "srt",
+            "--source-language", "ja",
+            stdin_data=sample_srt,
+        )
+        assert result.returncode == 0
+        parsed = json.loads(result.stdout)
+        assert parsed.get("source_language") == "ja"
+        assert parsed.get("translated") is True
+
+    def test_analyze_without_source_language(self, sample_srt):
+        result = _run_cli(
+            "analyze",
+            "--transcript-format", "srt",
+            stdin_data=sample_srt,
+        )
+        assert result.returncode == 0
+        parsed = json.loads(result.stdout)
+        assert parsed.get("source_language") is None
+        assert parsed.get("translated") is False
+
+    def test_source_language_en_not_translated(self, sample_srt):
+        result = _run_cli(
+            "analyze",
+            "--transcript-format", "srt",
+            "--source-language", "en",
+            stdin_data=sample_srt,
+        )
+        assert result.returncode == 0
+        parsed = json.loads(result.stdout)
+        assert parsed.get("source_language") == "en"
+        assert parsed.get("translated") is False
+
+    def test_extract_accepts_source_language(self, tmp_path, sample_srt):
+        transcript_file = tmp_path / "t.srt"
+        transcript_file.write_text(sample_srt)
+        fake_result = {
+            "triggered": False, "frames": [],
+            "source_language": "es", "translated": True,
+        }
+        with patch("showntell.pipeline.run", return_value=fake_result):
+            result = _run_cli(
+                "extract",
+                "https://example.com/video",
+                "--source-language", "es",
+                "--transcript-file", str(transcript_file),
+            )
+        assert result.returncode in (0, 1)

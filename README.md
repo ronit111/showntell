@@ -2,25 +2,33 @@
 
 **Transcripts capture what was said. showntell captures what was shown.**
 
-Extract visual context from videos by detecting when speakers reference on-screen content and when the visuals change. Produces a set of key frames with timestamps and transcript context — the slides, diagrams, and code that are invisible from a transcript alone.
+A frame extraction toolkit for LLM agents. showntell detects when speakers reference on-screen content, identifies visual transitions, and extracts the key frames. Your LLM describes them.
 
 ## The Problem
 
-Video is the dominant knowledge medium, but most extraction tools only give you the transcript. For a 40-minute conference talk with 15 slides, you get the words — but the architecture diagrams, scoring tables, flowcharts, and code on screen? Gone.
+Video is the dominant knowledge medium, but most extraction tools only give you the transcript. A 40-minute conference talk with 15 slides? You get the words, but the architecture diagrams, scoring tables, flowcharts, and code on screen are gone.
 
-showntell recovers that missing visual layer.
+showntell recovers that missing visual layer by extracting the right frames at the right moments. Pair it with any vision-capable LLM to get full visual context.
 
 ## How It Works
 
-Three signals, combined:
+showntell handles extraction. Your LLM handles understanding.
 
-1. **Deictic detection** — NLP pattern matching on the transcript to find moments where the speaker references something visual ("as you can see on this slide", "look at this chart", "here's the architecture"). 30 patterns across 4 categories.
+**showntell's job** (deterministic, zero API cost):
+
+1. **Deictic detection** — Regex pattern matching on the transcript to find moments where the speaker references something visual ("as you can see on this slide", "look at this chart"). 23 patterns across 4 categories.
 
 2. **Scene change detection** — ffmpeg's scene filter identifies visual transitions (slide changes, screen share toggles, new diagrams) that the speaker may discuss without verbal cue.
 
 3. **Gap filling** — Interval sampling at midpoints of temporal gaps where neither signal fires. Catches scrolling documents and static slides held for long periods.
 
-After extraction, **perceptual deduplication** (dhash via ffmpeg raw pixels) removes duplicate frames where the same slide appears at multiple timestamps.
+4. **Perceptual deduplication** — dhash via ffmpeg raw pixels removes duplicate frames where the same slide appears at multiple timestamps.
+
+**Your LLM's job** (the part that requires intelligence):
+- Read each extracted frame (JPEG) with vision capabilities
+- Describe what's shown: slide content, diagram structure, code on screen
+- Weave visual descriptions into the transcript at the right timestamps
+- Translate non-English transcripts before analysis (see [Multilingual Support](#multilingual-support))
 
 ## Installation
 
@@ -76,8 +84,6 @@ Output: JSON manifest with frame paths, timestamps, and surrounding transcript c
 
 ```python
 from showntell import extract, analyze
-from showntell.transcript import parse
-from showntell.deictic import detect_deictic_cues, load_patterns
 
 # Analyze transcript density
 result = analyze(transcript=text, transcript_format="srt")
@@ -94,6 +100,78 @@ result = extract(
 for frame in result['frames']:
     print(f"[{frame['timestamp_str']}] {frame['frame_path']}")
 ```
+
+## Using with LLM Agents
+
+showntell is designed to be called by LLM agents that can see images. The typical workflow:
+
+```
+1. Agent gets a video URL and transcript
+2. Agent calls: showntell extract <url> --transcript-file t.txt --mode force
+3. showntell returns JSON manifest with frame paths
+4. Agent reads each frame (JPEG) using vision capabilities
+5. Agent describes meaningful frames, skips talking-head shots
+6. Agent weaves visual descriptions into the transcript
+```
+
+### Claude Code example
+
+In a Claude Code skill or session:
+
+```bash
+# Extract frames
+showntell extract "https://youtube.com/watch?v=abc" \
+  --transcript-file /tmp/transcript.txt \
+  --mode force \
+  --output-dir /tmp/frames/ \
+  --verbose
+```
+
+Then read each frame path from the JSON output using Claude's vision, and describe what's shown:
+
+```
+> **[Visual @ 5:23]** Slide titled "System Architecture" showing three
+> horizontal layers: Data Ingestion (Kafka), Processing (Spark + Flink),
+> and Output (API + Dashboard). Arrows show left-to-right data flow.
+```
+
+### OpenAI / other agents
+
+Same CLI, same JSON output. Pass frame paths to your vision model's API:
+
+```python
+import json
+from showntell import extract
+
+result = extract(url=url, transcript=text, mode="force", output_dir="./frames/")
+
+for frame in result['frames']:
+    # Pass frame['frame_path'] to your vision API
+    # Use frame['surrounding_transcript'] for context
+    pass
+```
+
+## Multilingual Support
+
+showntell's deictic patterns are English-only. For non-English video transcripts, the recommended workflow is **translate, then analyze**:
+
+1. **Translate** the transcript to English using your LLM (preserve timestamps and deictic constructions)
+2. **Extract** using the translated text — English patterns will match correctly
+3. **Track provenance** with `--source-language` so results include translation metadata
+
+```bash
+showntell extract "https://youtube.com/watch?v=..." \
+  --transcript-file translated_transcript.txt \
+  --source-language ja \
+  --mode force \
+  --verbose
+```
+
+The `--source-language` flag adds two fields to the JSON output:
+- `source_language` — the original language code (e.g., `"ja"`, `"es"`)
+- `translated` — `true` when source differs from pattern language
+
+For translated content, use `--mode force` rather than `auto`. Scene detection works on raw video pixels regardless of transcript language, providing reliable frame extraction even if some deictic phrases don't perfectly match after translation.
 
 ## Supported Transcript Formats
 
@@ -117,6 +195,7 @@ showntell extract URL [OPTIONS]
   --output-dir DIR               Frame output directory
   --patterns FILE                Custom deictic patterns JSON
   --language LANG                Pattern language (default: en)
+  --source-language LANG         Original transcript language before translation
   --density-threshold FLOAT      Cues/min for auto-trigger (default: 0.5)
   --min-cues INT                 Min unique cue timestamps (default: 5)
   -v, --verbose                  Progress output to stderr
@@ -137,7 +216,7 @@ showntell check
 | Frame cap | 20 | None |
 | Gap fill threshold | 120s | 90s |
 
-**Auto** is for pipelines where you want visual extraction to trigger only when it matters. **Force** is when you know the video has visual content and want comprehensive coverage.
+**Auto** is for pipelines where you want visual extraction to trigger only when it matters. **Force** is when you know the video has visual content and want comprehensive coverage. Use force for translated transcripts.
 
 ## Custom Deictic Patterns
 
@@ -173,9 +252,11 @@ Video file  ──→  Scene detection (ffmpeg, free)       ──┤
                                               Perceptual dedup (dhash)
                                                        │
                                               JSON manifest + frame files
+                                                       │
+                                              ── YOUR LLM DESCRIBES FRAMES ──
 ```
 
-Every step before "Extract frames" is zero-cost (local ffmpeg or regex). The only output is a set of JPEG files and a JSON manifest.
+Everything above the LLM step is deterministic and free. showntell handles the extraction; your LLM handles the understanding.
 
 ## Zero Dependencies
 

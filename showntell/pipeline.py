@@ -40,11 +40,16 @@ def analyze(
     transcript_format: str | None = None,
     patterns_path: str | None = None,
     language: str = "en",
+    source_language: str | None = None,
     density_threshold: float = 0.5,
     min_cues: int = 5,
     verbose: bool = False,
 ) -> dict:
     """Analyze a transcript for visual density without downloading anything.
+
+    Args:
+        source_language: Original language code before translation (e.g., 'ja').
+            When set, results include translation metadata.
 
     Returns deictic density score, cue breakdown, and trigger decision.
     """
@@ -56,12 +61,22 @@ def analyze(
     segments = parse_transcript(transcript, format=resolved_format)
     log(f"Parsed {len(segments)} segments")
 
+    translated = source_language is not None and source_language != language
+    lang_meta = {
+        'source_language': source_language,
+        'translated': translated,
+    }
+
+    if source_language:
+        log(f"Source language: {source_language} (analyzing {'translated' if translated else 'original'} transcript)")
+
     if not segments:
         return {
             'triggered': False,
             'reason': 'no_timestamps_found',
             'density_score': 0,
             'cue_count': 0,
+            **lang_meta,
             'frames': [],
         }
 
@@ -81,6 +96,7 @@ def analyze(
         'cue_count': unique_cue_timestamps,
         'total_pattern_matches': len(cues),
         'cue_categories': summarize_categories(cues),
+        **lang_meta,
         'would_extract_frames': len(deictic_ts),
         'candidate_timestamps': [
             {'timestamp': ts_str, 'seconds': ts_sec}
@@ -98,6 +114,7 @@ def run(
     output_dir: str | None = None,
     patterns_path: str | None = None,
     language: str = "en",
+    source_language: str | None = None,
     density_threshold: float = 0.5,
     min_cues: int = 5,
     verbose: bool = False,
@@ -112,6 +129,8 @@ def run(
         output_dir: Where to save extracted frames (temp dir if None).
         patterns_path: Custom deictic patterns JSON file.
         language: Pattern language code (default: 'en').
+        source_language: Original language code before translation (e.g., 'ja').
+            When set, results include translation metadata.
         density_threshold: Cues per minute for auto-trigger.
         min_cues: Minimum unique cue timestamps for auto-trigger.
         verbose: Print progress to stderr.
@@ -128,12 +147,22 @@ def run(
     segments = parse_transcript(transcript, format=resolved_format)
     log(f"Parsed {len(segments)} segments")
 
+    translated = source_language is not None and source_language != language
+    lang_meta = {
+        'source_language': source_language,
+        'translated': translated,
+    }
+
+    if source_language:
+        log(f"Source language: {source_language} (processing {'translated' if translated else 'original'} transcript)")
+
     if not segments:
         return {
             'triggered': False,
             'reason': 'no_timestamps_found',
             'density_score': 0,
             'cue_count': 0,
+            **lang_meta,
             'frames': [],
         }
 
@@ -154,6 +183,7 @@ def run(
         'cue_count': unique_cue_timestamps,
         'total_pattern_matches': len(cues),
         'cue_categories': summarize_categories(cues),
+        **lang_meta,
     }
 
     if not trigger:
